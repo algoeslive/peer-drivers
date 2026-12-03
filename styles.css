@@ -282,8 +282,8 @@ html, body {
 .substack-embed iframe { height: 320px; }
 @media (max-width: 420px) {
   /* Extra headroom on small phones to avoid watermark/TOS collision */
-  .substack-embed { padding: 0 10px; }
-  .substack-embed iframe { height: 380px; max-width: 360px; }
+  .substack-embed { padding: 0 16px; }
+  .substack-embed iframe { height: 400px; max-width: 320px; }
 }
 @media (min-width: 421px) and (max-width: 480px) {
   .substack-embed { padding: 0 8px; }
