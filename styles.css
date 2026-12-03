@@ -264,6 +264,9 @@ html, body {
 }
 @media (min-width: 920px) {
   .results-layout { grid-template-columns: 420px 1fr; align-items: start; }
+  .chart-card { grid-column: 1; grid-row: 1; }
+  #results-copy { grid-column: 2; grid-row: 1; }
+  .substack-embed { grid-column: 1; grid-row: 2; }
 }
 .chart-card {
   background: var(--card);
@@ -272,22 +275,8 @@ html, body {
   padding: 16px;
   width: 100%;
 }
-.substack-card {
-  margin-top: 12px;
-  padding: 12px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: #fff;
-}
-.substack-card h3 {
-  margin: 0 0 6px;
-  font-weight: 800;
-  color: var(--accent);
-  font-size: clamp(1.05rem, 3vw, 1.25rem);
-}
-.substack-line {
-  margin: 0 0 10px;
-}
+.substack-embed { margin: 8px 0 10px; display: flex; justify-content: center; }
+.substack-embed iframe { width: 100%; max-width: 480px; display: block; }
 .subtle-link {
   margin: 8px 0 0;
   font-size: 0.95rem;
