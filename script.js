@@ -152,7 +152,7 @@ const RESULT_COPY = {
   A: {
     heading: "Accountability",
     desc:
-      "You do your best work when others are expecting it. A group that notices, asks and follows up is a big part of why you would join.\nFor your copy: promise the rhythm. Name the check-ins, the deadlines and the \"show your work\" moments, and say what people finish because of them.",
+      "You do your best work when others are expecting it. A group that notices, asks and follows up is a big part of why you would join.\nHow this shows up in a program: promise the rhythm. Name the check-ins, the deadlines and the \"show your work\" moments, and say what people finish because of them.",
     samples: [
       'Value-prop line: "You won\'t do this on your own. Each week you\'ll show your work to a small group that expects to hear what you actually did."',
       'Email opener: "Most of us already know what we should do next. The hard part is doing it when nobody is waiting to hear how it went."',
@@ -162,7 +162,7 @@ const RESULT_COPY = {
   C: {
     heading: "Connection",
     desc:
-      "You want a room where you can drop the act, go deeper and be understood by people in the same spot. Honesty matters more to you than polish.\nFor your copy: describe the room, not just the curriculum. Say how people open up, what stays in the room and what it feels like to be understood. Be careful not to overpromise intimacy.",
+      "You want a room where you can drop the act, go deeper and be understood by people in the same spot. Honesty matters more to you than polish.\nHow this shows up in a program: describe the room, not just the curriculum. Say how people open up, what stays in the room and what it feels like to be understood. Be careful not to overpromise intimacy.",
     samples: [
       'Value-prop line: "A small room of people who understand what you\'re going through, where you can be honest about what\'s hard."',
       "Email opener: \"You can have plenty of people around you and still feel like you can't tell the truth about how things actually are.\"",
@@ -172,7 +172,7 @@ const RESULT_COPY = {
   D: {
     heading: "Clear decisions",
     desc:
-      "You want to see around corners. Hearing from people who solved the problem, are in it, got it wrong or watched someone else solve it helps you choose with confidence.\nFor your copy: lead with the decisions people leave able to make. Show the range of experience in the room and the questions it helps people settle.",
+      "You want to see around corners. Hearing from people who solved the problem, are in it, got it wrong or watched someone else solve it helps you choose with confidence.\nHow this shows up in a program: lead with the decisions people leave able to make. Show the range of experience in the room and the questions it helps people settle.",
     samples: [
       "Value-prop line: \"Leave with a clearer next move, after hearing from people who have solved the problem, are in the middle of it, or got it wrong.\"",
       "Email opener: \"The decision in front of you is probably not new. Someone in a room like this has already made it, delayed it, or got it wrong.\"",
@@ -182,7 +182,7 @@ const RESULT_COPY = {
   L: {
     heading: "Collaboration",
     desc:
-      "You want to build with people, not just talk. Working on deals, client work, products or content with people at your level, and getting honest feedback as you go, is what draws you.\nFor your copy: show what members make together. Name the projects, the partnerships and the feedback loops, and make it clear people are at a similar level.",
+      "You want to build with people, not just talk. Working on deals, client work, products or content with people at your level, and getting honest feedback as you go, is what draws you.\nHow this shows up in a program: show what members make together. Name the projects, the partnerships and the feedback loops, and make it clear people are at a similar level.",
     samples: [
       "Value-prop line: \"Work alongside people at your level, on real deals, client work, products or content, and get honest feedback as you go.\"",
       "Email opener: \"Some of the best work happens when you're building something with people at your level, not just talking about it.\"",
@@ -192,7 +192,7 @@ const RESULT_COPY = {
   B: {
     heading: "Belonging and identity",
     desc:
-      "You want to be in the right group, with people like you, where being a member says something about who you are.\nFor your copy: be clear about who the room is for, and who it is not for. Show who is in it and what members have in common. The application criteria are part of the value.",
+      "You want to be in the right group, with people like you, where being a member says something about who you are.\nHow this shows up in a program: be clear about who the room is for, and who it is not for. Show who is in it and what members have in common. The application criteria are part of the value.",
     samples: [
       "Value-prop line: \"A room of people like you, doing the same kind of work, where being part of the group says something about who you are.\"",
       "Email opener: \"Sometimes the missing piece isn't more information. It's being in a room of people who do what you do.\"",
@@ -202,7 +202,7 @@ const RESULT_COPY = {
   P: {
     heading: "Possibility",
     desc:
-      "You are pulled forward by people a step or two ahead of you. Seeing what they have done changes what you think you can aim for.\nFor your copy: show people a few steps ahead of where the reader is now. Use specific, believable stories of progress, and make sure the gap feels reachable, not distant.",
+      "You are pulled forward by people a step or two ahead of you. Seeing what they have done changes what you think you can aim for.\nHow this shows up in a program: show people a few steps ahead of where the reader is now. Use specific, believable stories of progress, and make sure the gap feels reachable, not distant.",
     samples: [
       "Value-prop line: \"Spend time with people a step or two ahead of you, so what you want starts to feel within reach.\"",
       "Email opener: \"It's one thing to be told what's possible. It's another to sit next to someone a little further along who has already done it.\"",
@@ -623,7 +623,7 @@ function renderCopy(res) {
   const selections = isBlend ? [top, second] : [top];
   const note = document.createElement("p");
   note.className = "muted";
-  note.textContent = "Use this as a first pass for your messaging. Then check it with real people.";
+  note.textContent = "This is what you value in a group of peers. Next, listen for these same six when you talk with prospects and students.";
   wrap.appendChild(note);
   const rel = document.createElement("p");
   rel.className = "muted";
@@ -657,6 +657,11 @@ function renderCopy(res) {
       keys.appendChild(li);
     });
     div.appendChild(keys);
+    // Samples lead-in
+    const lead = document.createElement("p");
+    lead.className = "muted";
+    lead.textContent = "Examples of how this driver can sound. Check them against what your own prospects say.";
+    div.appendChild(lead);
     // Copy samples (labels + short blocks)
     const LABELS = ["Value-prop line", "Email opener", "Sales-page bullet"];
     rc.samples.forEach((line, i) => {
@@ -696,13 +701,13 @@ function wireShare() {
   };
   const li = document.getElementById("share-linkedin");
   li.href = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(pageUrl)}`;
-  const tweetText = "What drives you to join a group of peers? Take this 4 minute questionnaire.";
+  const tweetText = "What drives you to join a group of peers? Ten short questions, about 3 minutes.";
   const x = document.getElementById("share-x");
   x.href = `https://twitter.com/intent/tweet?text=${encodeURIComponent(tweetText)}&url=${encodeURIComponent(pageUrl)}`;
   const mail = document.getElementById("share-email");
   mail.href = `mailto:?subject=${encodeURIComponent(
     "Peer driver questionnaire"
-  )}&body=${encodeURIComponent(`This takes about 4 minutes. No right answers.\n\n${pageUrl}`)}`;
+  )}&body=${encodeURIComponent(`Ten short questions, about 3 minutes. No right answers.\n\n${pageUrl}`)}`;
 }
 
 /* Event wiring */
