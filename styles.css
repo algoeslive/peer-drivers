@@ -275,7 +275,7 @@ html, body {
   padding: 16px;
   width: 100%;
 }
-.substack-embed { margin: 8px 0 10px; display: flex; justify-content: center; }
+.substack-embed { margin: 8px 0 10px; width: 100%; display: flex; flex-direction: column; align-items: center; }
 .substack-embed iframe { width: 100%; max-width: 480px; display: block; }
 .subtle-link {
   margin: 8px 0 0;
