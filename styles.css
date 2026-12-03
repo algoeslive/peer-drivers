@@ -148,6 +148,50 @@ html, body {
 .question-form legend::marker { content: ""; }
 .question-form legend:before { content: ""; }
 
+/* v2.1 Trio UI */
+.stem { margin-bottom: 12px; }
+.trio-prompt { font-weight: 700; margin: 8px 0 12px; }
+.trio-hint { color: #b45309; font-size: 0.95rem; margin-top: 8px; }
+.trio {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+@media (min-width: 640px) {
+  .trio { grid-template-columns: 1fr; }
+}
+.statement-card {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+  background: #fff;
+}
+.stmt-text { margin: 0 0 10px; }
+.pick-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(120px, 1fr));
+  gap: 10px;
+}
+.trio input[type="radio"] {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.seg.most::before { content: "★ "; color: var(--accent); }
+.seg.least::before { content: "— "; color: var(--muted); }
+.trio input:focus + .seg {
+  outline: 3px solid #bfdbfe;
+  outline-offset: 2px;
+}
+.trio input:checked + .seg.most {
+  background: #eef8f2;
+  border-color: var(--accent);
+}
+.trio input:checked + .seg.least {
+  background: #f7f7f7;
+  border-color: var(--border);
+}
+
 /* Likert scale */
 .likert {
   display: grid;

@@ -23,6 +23,62 @@ const SLICES = [
 ];
 const sliceById = Object.fromEntries(SLICES.map((s) => [s.id, s]));
 
+/* v2.1 trios (driver tags are for scoring only; never shown to visitors) */
+const TRIOS = [
+  { id: "Q1", statements: [
+    { id: "Q1a", slice: "C", text: "Being understood when I tell the room what is actually hard." },
+    { id: "Q1b", slice: "A", text: "Telling the group what I will finish this week, knowing they will ask me next time." },
+    { id: "Q1c", slice: "D", text: "Hearing how other people handled the same choice I am stuck on." },
+  ]},
+  { id: "Q2", statements: [
+    { id: "Q2a", slice: "C", text: "Talking with people in the program at a depth I rarely get elsewhere." },
+    { id: "Q2b", slice: "A", text: "Sharing a deadline with the group so I actually finish the work." },
+    { id: "Q2c", slice: "P", text: "Seeing someone a few steps ahead, and knowing that result is within reach." },
+  ]},
+  { id: "Q3", statements: [
+    { id: "Q3a", slice: "C", text: "Being in the room without having to sound like I have it all together." },
+    { id: "Q3b", slice: "D", text: "Making a decision in the room, with help from people who have already faced it." },
+    { id: "Q3c", slice: "L", text: "Building something with others in the program, such as a joint offer or a client project." },
+  ]},
+  { id: "Q4", statements: [
+    { id: "Q4a", slice: "C", text: "Having people in the program ask how I am, not only how the work is going." },
+    { id: "Q4b", slice: "P", text: "Seeing results in the room that are bigger than I would have aimed for." },
+    { id: "Q4c", slice: "B", text: "Being in a room where everyone does the same kind of work I do." },
+  ]},
+  { id: "Q5", statements: [
+    { id: "Q5a", slice: "C", text: "Having one or two people in the program I can be honest with." },
+    { id: "Q5b", slice: "L", text: "Showing unfinished work to the group, and shaping the next version together." },
+    { id: "Q5c", slice: "B", text: "Being treated as part of the group, not as a visitor." },
+  ]},
+  { id: "Q6", statements: [
+    { id: "Q6a", slice: "A", text: "Having people in the program follow up on what I said I would do." },
+    { id: "Q6b", slice: "D", text: "Hearing from someone who already made my mistake, before I make it too." },
+    { id: "Q6c", slice: "B", text: "Being part of a group I am proud to say I belong to." },
+  ]},
+  { id: "Q7", statements: [
+    { id: "Q7a", slice: "A", text: "Coming to a regular check-in where I have to say what I finished." },
+    { id: "Q7b", slice: "P", text: "Having my sights raised by what other people in the program are going after." },
+    { id: "Q7c", slice: "L", text: "Working on my own project in a session, alongside other people doing theirs." },
+  ]},
+  { id: "Q8", statements: [
+    { id: "Q8a", slice: "A", text: "Reporting back on what I did, not only on what I learned." },
+    { id: "Q8b", slice: "L", text: "Partnering with someone between sessions to finish a piece of work." },
+    { id: "Q8c", slice: "B", text: "Joining a group that reflects who I want to become." },
+  ]},
+  { id: "Q9", statements: [
+    { id: "Q9a", slice: "D", text: "Getting a clear read on my next step from people who have done it." },
+    { id: "Q9b", slice: "P", text: "Hearing someone's story and wanting to go further than I had planned." },
+    { id: "Q9c", slice: "L", text: "Teaming up with others to test an idea, not only to talk about it." },
+  ]},
+  { id: "Q10", statements: [
+    { id: "Q10a", slice: "D", text: "Hearing what to expect from people already on that path, before I decide." },
+    { id: "Q10b", slice: "P", text: "Being around people who treat ambitious results as a normal week." },
+    { id: "Q10c", slice: "B", text: "Being known as part of a group that stands for the work I care about." },
+  ]},
+];
+const statementById = Object.fromEntries(
+  TRIOS.flatMap((q) => q.statements.map((s) => [s.id, s]))
+);
 /* Likert items (verbatim) */
 const LIKERT_ITEMS = [
   // Accountability (A)
@@ -210,14 +266,16 @@ const RESULT_META = {
 /* Mixed results tip (verbatim) */
 const MIXED_TIP =
   "Your top two drivers are close, which is common. Try one as the headline and the other as the supporting line, then see which your ideal students respond to. You don't need a new piece of copy that forces the two together.";
+// v2.1 additional note (short and plain)
+const RELATIVE_NOTE =
+  "These shares are a relative ranking of what matters to you, not a measure of how much each driver matters in total.";
 
 /* State */
-const TOTAL_QUESTIONS = 24;
-let orderLikert = [];
-let orderForced = [];
-let orderCombined = [];
-let position = 0; // index into orderCombined
-const answers = {}; // id -> value; likert: 0-4; forced: "A" | "B"
+const TOTAL_QUESTIONS = 10;
+let questionOrder = []; // array of trio ids
+let shuffledStatementsByQ = {}; // qid -> [statementIds] randomized order
+let position = 0; // index into questionOrder
+const answersTrio = {}; // qid -> { most: statementId|null, least: statementId|null }
 
 /* DOM */
 const screenIntro = document.getElementById("screen-intro");
@@ -246,14 +304,14 @@ function shuffle(arr) {
 }
 
 function begin() {
-  orderLikert = shuffle(LIKERT_ITEMS);
-  orderForced = shuffle(FORCED_PAIRS);
-  orderCombined = [
-    ...orderLikert.map((q) => ({ kind: "likert", ...q })),
-    ...orderForced.map((q) => ({ kind: "forced", ...q })),
-  ];
+  // Randomize question order and within-question statement order
+  questionOrder = shuffle(TRIOS.map((q) => q.id));
+  shuffledStatementsByQ = {};
+  TRIOS.forEach((q) => {
+    shuffledStatementsByQ[q.id] = shuffle(q.statements.map((s) => s.id));
+  });
   position = 0;
-  Object.keys(answers).forEach((k) => delete answers[k]);
+  Object.keys(answersTrio).forEach((k) => delete answersTrio[k]);
   show(screenIntro, false);
   show(screenResults, false);
   show(screenQuestion, true);
@@ -265,9 +323,10 @@ function show(el, on) {
 }
 
 function renderCurrent() {
-  const q = orderCombined[position];
+  const qid = questionOrder[position];
+  const q = TRIOS.find((x) => x.id === qid);
   formEl.innerHTML = "";
-  nextBtn.disabled = !(q.id in answers);
+  nextBtn.disabled = true;
   // progress
   const step = position + 1;
   const pct = Math.round((step / TOTAL_QUESTIONS) * 100);
@@ -276,82 +335,121 @@ function renderCurrent() {
 
   const fs = document.createElement("fieldset");
   fs.className = "fs";
+  // STEM (once, above Q1)
+  if (position === 0) {
+    const stem = document.createElement("div");
+    stem.className = "stem";
+    const p1 = document.createElement("p");
+    p1.textContent =
+      "Think about why you show up to a live program, such as a cohort, a mastermind or a workshop series.";
+    const p2 = document.createElement("p");
+    p2.textContent =
+      "You will see 10 questions, each with three statements. Pick the one that matters most to you, and the one that matters least. You need both. Least means it matters less than the other two, not that it has no value.";
+    const p3 = document.createElement("p");
+    p3.textContent = "There are no right answers. It takes about 3 minutes.";
+    stem.appendChild(p1);
+    stem.appendChild(p2);
+    stem.appendChild(p3);
+    fs.appendChild(stem);
+  }
+  // Prompt on every question
   const legend = document.createElement("legend");
-  legend.textContent = q.text || q.prompt; // likert uses text, forced uses prompt
+  legend.textContent = "Pick one as most, and one as least.";
   fs.appendChild(legend);
 
-  if (q.kind === "likert") {
-    const choices = [
-      { v: 0, label: "Not true of me" },
-      { v: 1, label: "A little true" },
-      { v: 2, label: "Somewhat true" },
-      { v: 3, label: "Mostly true" },
-      { v: 4, label: "Completely true" },
-    ];
-    const wrap = document.createElement("div");
-    wrap.className = "likert";
-    choices.forEach((ch) => {
-      const id = `${q.id}_${ch.v}`;
-      const input = document.createElement("input");
-      input.type = "radio";
-      input.name = q.id;
-      input.id = id;
-      input.value = String(ch.v);
-      if (answers[q.id] === ch.v) input.checked = true;
-      input.addEventListener("change", () => {
-        answers[q.id] = ch.v;
-        nextBtn.disabled = false;
-      });
-      const label = document.createElement("label");
-      label.htmlFor = id;
-      label.className = "seg small";
-      label.textContent = ch.label;
-      wrap.appendChild(input);
-      wrap.appendChild(label);
+  const wrap = document.createElement("div");
+  wrap.className = "trio";
+  const mostName = `most_${q.id}`;
+  const leastName = `least_${q.id}`;
+  const order = shuffledStatementsByQ[q.id];
+  const current = answersTrio[q.id] || { most: null, least: null };
+  order.forEach((sid) => {
+    const st = statementById[sid];
+    const card = document.createElement("div");
+    card.className = "statement-card";
+    const text = document.createElement("p");
+    text.className = "stmt-text";
+    text.textContent = st.text;
+    card.appendChild(text);
+    const picks = document.createElement("div");
+    picks.className = "pick-row";
+    // Most
+    const mostId = `most_${sid}`;
+    const mostInput = document.createElement("input");
+    mostInput.type = "radio";
+    mostInput.name = mostName;
+    mostInput.id = mostId;
+    mostInput.value = sid;
+    if (current.most === sid) mostInput.checked = true;
+    const mostLabel = document.createElement("label");
+    mostLabel.htmlFor = mostId;
+    mostLabel.className = "seg most";
+    mostLabel.textContent = "Most";
+    // Least
+    const leastId = `least_${sid}`;
+    const leastInput = document.createElement("input");
+    leastInput.type = "radio";
+    leastInput.name = leastName;
+    leastInput.id = leastId;
+    leastInput.value = sid;
+    if (current.least === sid) leastInput.checked = true;
+    const leastLabel = document.createElement("label");
+    leastLabel.htmlFor = leastId;
+    leastLabel.className = "seg least";
+    leastLabel.textContent = "Least";
+
+    mostInput.addEventListener("change", () => {
+      const cur = answersTrio[q.id] || { most: null, least: null };
+      if (cur.least === sid) {
+        cur.least = null;
+        const other = document.getElementById(leastId);
+        if (other) other.checked = false;
+      }
+      answersTrio[q.id] = { most: sid, least: cur.least };
+      updateNextEnabled();
     });
-    fs.appendChild(wrap);
-  } else {
-    const wrap = document.createElement("div");
-    wrap.className = "forced";
-    ["A", "B"].forEach((side) => {
-      const id = `${q.id}_${side}`;
-      const input = document.createElement("input");
-      input.type = "radio";
-      input.name = q.id;
-      input.id = id;
-      input.value = side;
-      if (answers[q.id] === side) input.checked = true;
-      input.addEventListener("change", () => {
-        answers[q.id] = side;
-        nextBtn.disabled = false;
-      });
-      const label = document.createElement("label");
-      label.htmlFor = id;
-      label.className = "choice";
-      const content = document.createElement("span");
-      content.className = "content";
-      const strong = document.createElement("strong");
-      strong.textContent = side === "A" ? "A" : "B";
-      const spanText = document.createElement("span");
-      spanText.textContent = side === "A" ? q.A.text : q.B.text;
-      content.appendChild(strong);
-      content.appendChild(spanText);
-      label.appendChild(input);
-      label.appendChild(content);
-      wrap.appendChild(label);
+    leastInput.addEventListener("change", () => {
+      const cur = answersTrio[q.id] || { most: null, least: null };
+      if (cur.most === sid) {
+        cur.most = null;
+        const other = document.getElementById(mostId);
+        if (other) other.checked = false;
+      }
+      answersTrio[q.id] = { most: cur.most, least: sid };
+      updateNextEnabled();
     });
-    fs.appendChild(wrap);
+
+    picks.appendChild(mostInput);
+    picks.appendChild(mostLabel);
+    picks.appendChild(leastInput);
+    picks.appendChild(leastLabel);
+    card.appendChild(picks);
+    wrap.appendChild(card);
+  });
+  fs.appendChild(wrap);
+
+  const hint = document.createElement("div");
+  hint.id = "trio-hint";
+  hint.className = "trio-hint";
+  fs.appendChild(hint);
+
+  function updateNextEnabled() {
+    const a = answersTrio[q.id] || { most: null, least: null };
+    const ok = !!a.most && !!a.least && a.most !== a.least;
+    nextBtn.disabled = !ok;
+    hint.textContent = ok ? "" : "Choose a different statement for Most and Least.";
   }
+  updateNextEnabled();
   formEl.appendChild(fs);
 }
 
 function onNext() {
-  if (position < orderCombined.length - 1) {
+  if (position < questionOrder.length - 1) {
     position++;
     renderCurrent();
   } else {
     // compute and show results
-    const results = computeScores(answers);
+    const results = computeScores(answersTrio);
     renderResults(results);
   }
 }
@@ -366,31 +464,45 @@ function onBack() {
   }
 }
 
-function computeScores(rawAnswers) {
-  // initialize
-  const points = Object.fromEntries(SLICES.map((s) => [s.id, 0]));
-  // Likert
-  LIKERT_ITEMS.forEach((q) => {
-    const v = rawAnswers[q.id];
-    if (typeof v === "number") {
-      points[q.slice] += v; // already 0..4
-    }
+function computeScores(answerMap) {
+  // v2.1: raw = sum(+2 for Most, -1 for Least) across 5 appearances per driver
+  const raw = Object.fromEntries(SLICES.map((s) => [s.id, 0]));
+  TRIOS.forEach((q) => {
+    const a = answerMap[q.id];
+    if (!a) return;
+    const most = a.most ? statementById[a.most] : null;
+    const least = a.least ? statementById[a.least] : null;
+    if (most) raw[most.slice] += 2;
+    if (least) raw[least.slice] -= 1;
   });
-  // Forced +2 to chosen slice
-  FORCED_PAIRS.forEach((f) => {
-    const side = rawAnswers[f.id];
-    if (side === "A") points[f.A.slice] += 2;
-    if (side === "B") points[f.B.slice] += 2;
-  });
-  const total = Object.values(points).reduce((a, b) => a + b, 0);
-  const pct = Object.fromEntries(
-    Object.entries(points).map(([k, v]) => [k, (v / total) * 100])
+  // Chart weights = raw + 3, floored at 0
+  const weights = Object.fromEntries(
+    Object.entries(raw).map(([k, v]) => [k, Math.max(0, v + 3)])
   );
-  // sort slices by pct desc
+  const sumWeights = Object.values(weights).reduce((a, b) => a + b, 0);
+  const pct = sumWeights
+    ? Object.fromEntries(
+        Object.entries(weights).map(([k, w]) => [k, (w / sumWeights) * 100])
+      )
+    : Object.fromEntries(SLICES.map((s) => [s.id, 0]));
   const ranking = [...SLICES]
-    .map((s) => ({ ...s, points: points[s.id], pct: pct[s.id] }))
+    .map((s) => ({
+      ...s,
+      raw: raw[s.id],
+      weight: weights[s.id],
+      pct: pct[s.id],
+    }))
     .sort((a, b) => b.pct - a.pct);
-  return { points, pct, total, ranking };
+  // Bands:
+  const top = ranking[0];
+  const second = ranking[1];
+  const diff = top.pct - second.pct;
+  let band = "lead";
+  if (top.pct < 30) band = "spread";
+  else if (diff <= 8) band = "top_two";
+  else if (top.pct >= 40 && diff > 8) band = "lead";
+  else band = "lead";
+  return { raw, weights, pct, ranking, band };
 }
 
 function renderResults(res) {
@@ -503,16 +615,27 @@ function buildLegend(res) {
 function renderCopy(res) {
   const wrap = document.getElementById("results-copy");
   wrap.innerHTML = "";
-  // determine whether top two are within ~5 percentage points (rule of thumb)
+  // determine bands per v2.1
   const top = res.ranking[0];
   const second = res.ranking[1];
-  const isBlend = Math.abs(top.pct - second.pct) <= 5;
+  const isBlend = res.band === "top_two";
   const blocks = [];
   const selections = isBlend ? [top, second] : [top];
   const note = document.createElement("p");
   note.className = "muted";
   note.textContent = "Use this as a first pass for your messaging. Then check it with real people.";
   wrap.appendChild(note);
+  const rel = document.createElement("p");
+  rel.className = "muted";
+  rel.textContent = RELATIVE_NOTE;
+  wrap.appendChild(rel);
+  if (res.band === "spread") {
+    const spread = document.createElement("p");
+    spread.className = "muted";
+    spread.textContent =
+      "Your answers are spread across several drivers. Use your top two as a starting point, and check with a few ideal students.";
+    wrap.appendChild(spread);
+  }
   selections.forEach((s, idx) => {
     const rc = RESULT_COPY[s.id];
     const div = document.createElement("div");
@@ -588,48 +711,5 @@ nextBtn.addEventListener("click", onNext);
 backBtn.addEventListener("click", onBack);
 restartBtn.addEventListener("click", () => location.reload());
 
-// ------------- Tiny scoring self-checks (console) -------------
-// These do not store any data; they log example scenarios to the console.
-function selfChecks() {
-  // Example 1: Strong on Possibility, picks P on both P-related forced choices
-  const a1 = {};
-  ["P1", "P2", "P3"].forEach((id) => (a1[id] = 4));
-  // others moderate
-  LIKERT_ITEMS.filter((q) => q.slice !== "P").forEach((q) => (a1[q.id] = 2));
-  a1["F3"] = "B"; // Possibility
-  a1["F4"] = "B"; // Possibility
-  a1["F1"] = "A"; // Connection
-  a1["F2"] = "A"; // Accountability
-  a1["F5"] = "B"; // Collaboration
-  a1["F6"] = "B"; // Collaboration
-  console.log("[Self-check] Example 1 (expect top = Possibility):", computeScores(a1));
-
-  // Example 2: Accountability lead, forced choices favour A where present
-  const a2 = {};
-  ["A1", "A2", "A3"].forEach((id) => (a2[id] = 4));
-  LIKERT_ITEMS.filter((q) => q.slice !== "A").forEach((q) => (a2[q.id] = 1));
-  a2["F2"] = "A"; // Accountability
-  a2["F5"] = "A"; // Accountability
-  a2["F1"] = "B"; // Belonging
-  a2["F3"] = "A"; // Clear decisions
-  a2["F4"] = "A"; // Clear decisions
-  a2["F6"] = "B"; // Collaboration
-  console.log("[Self-check] Example 2 (expect top = Accountability):", computeScores(a2));
-
-  // Example 3: Blend Clear decisions and Possibility (close within ~5%)
-  const a3 = {};
-  ["D1", "D2", "D3"].forEach((id) => (a3[id] = 4));
-  ["P1", "P2", "P3"].forEach((id) => (a3[id] = 4));
-  LIKERT_ITEMS.filter((q) => !["D", "P"].includes(q.slice)).forEach((q) => (a3[q.id] = 1));
-  a3["F3"] = "A"; // Clear decisions
-  a3["F4"] = "B"; // Possibility
-  a3["F1"] = "A"; // Connection
-  a3["F2"] = "B"; // Belonging
-  a3["F5"] = "B"; // Collaboration
-  a3["F6"] = "A"; // Connection
-  const r3 = computeScores(a3);
-  console.log("[Self-check] Example 3 (expect blend D & P):", r3);
-}
-// Run after a short tick so fonts load
-setTimeout(selfChecks, 100);
+// (no debug self-checks in v2.1)
 
