@@ -280,7 +280,11 @@ html, body {
 .substack-embed .subtle-link { margin-top: 6px; }
 /* Height tuning for Substack widget */
 .substack-embed iframe { height: 320px; }
-@media (max-width: 480px) {
+@media (max-width: 420px) {
+  /* Extra headroom on small phones to avoid watermark/TOS collision */
+  .substack-embed iframe { height: 360px; }
+}
+@media (min-width: 421px) and (max-width: 480px) {
   .substack-embed iframe { height: 340px; }
 }
 @media (min-width: 481px) and (max-width: 920px) {
