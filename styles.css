@@ -264,10 +264,10 @@ html, body {
 }
 @media (min-width: 920px) {
   .results-layout { grid-template-columns: 420px 1fr; align-items: start; }
-  .chart-card { grid-column: 1; grid-row: 1; }
+  .results-left { grid-column: 1; grid-row: 1; }
   #results-copy { grid-column: 2; grid-row: 1; }
-  .substack-embed { grid-column: 1; grid-row: 2; }
 }
+.results-left { display: flex; flex-direction: column; }
 .chart-card {
   background: var(--card);
   border: 1px solid var(--border);
@@ -275,8 +275,17 @@ html, body {
   padding: 16px;
   width: 100%;
 }
-.substack-embed { margin: 8px 0 10px; width: 100%; display: flex; flex-direction: column; align-items: center; }
+.substack-embed { margin: 16px 0 10px; width: 100%; display: flex; flex-direction: column; align-items: center; }
 .substack-embed iframe { width: 100%; max-width: 480px; display: block; }
+.substack-embed .subtle-link { margin-top: 6px; }
+/* Height tuning for Substack widget */
+.substack-embed iframe { height: 320px; }
+@media (max-width: 480px) {
+  .substack-embed iframe { height: 340px; }
+}
+@media (min-width: 481px) and (max-width: 920px) {
+  .substack-embed iframe { height: 330px; }
+}
 .subtle-link {
   margin: 8px 0 0;
   font-size: 0.95rem;
